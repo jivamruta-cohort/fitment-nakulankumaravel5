@@ -1,7 +1,7 @@
-"""Every setting AskMate uses, read in one place.
+"""Every setting PartSure uses, read in one place.
 
-Settings come from the computer's environment. On your laptop they come from a file called .env (copy .env.example).
-On Render you type them in your service's Environment page. Keys never go in your code and never go to GitHub.
+Settings come from the computer's environment. On your laptop they come from a file called .env, which never goes to
+GitHub. On Render you type them in your service's Environment page. Keys never go in your code.
 """
 
 import os
@@ -26,8 +26,9 @@ def setting(name: str, default: str = "") -> str:
     return os.environ.get(name) or _from_env_file().get(name) or default
 
 
-COMPANY = "HomeShine"
-AI_MODE = setting("ASKMATE_LLM", "auto")          # "fake" means never call a real AI: tests and checks use it
+COMPANY = "SparkWheel Spares"
+# "fake" means never call a real AI. Madhu and the checks set the first name (APP_LLM), the same in every project.
+AI_MODE = setting("APP_LLM") or setting("PARTSURE_LLM", "auto")
 GROQ_KEY = setting("GROQ_API_KEY")
 GROQ_MODEL = setting("GROQ_MODEL", "openai/gpt-oss-20b")
 GROQ_URL = "https://api.groq.com/openai/v1"

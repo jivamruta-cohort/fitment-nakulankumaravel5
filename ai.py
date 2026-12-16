@@ -1,38 +1,46 @@
-"""How AskMate words its reply.
+"""How PartSure words its reply.
 
-Code has already decided what to say: which products, and whether to answer, ask which one, or say no. The AI only
-makes the sentence sound natural. With no key, or when the AI is busy, AskMate uses its own sentences, and the answer is
-just as right. Then the chat page says the AI helper is resting.
+Code has already decided what to say: which part, or which detail to ask for, or no. The AI only makes a sure answer
+sound natural. With no key, or when the AI is busy, PartSure uses its own sentences, and the answer is just as right.
+Then the chat page says the AI helper is resting.
 """
 
 import datetime
+import re
 import time
 
 import httpx
 
 import config
+from catalogue import clean_code
+from search import CODE, MODELS
 
 _resting_until = {}               # provider -> the time it may be tried again after it failed
 _today = {"day": "", "calls": 0}  # real AI calls today, so a stranger cannot use up your free key
 
 
-def _names(facts):
-    names = [f"{f['name']} ({f['price']})" for f in facts[:3]]
-    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " or " + names[-1]
+ASK = {
+    "model": "Which scooter is it? Tell me its name and engine size, like Veltra Zumo 110.",
+    "part": "Which part do you need: brake pad, brake shoe, air filter, clutch belt or spark plug?",
+    "variant": "Is your front brake a disc or a drum? Only a disc brake takes pads.",
+    "year": "I can only be sure with the year your scooter was made. Which year is it? Your RC shows the month and year.",
+    "month": "For that year I need the month too. Which month was your scooter made? Your RC shows it.",
+    "made": ("I can only be sure with the month and year your scooter was made, not when it was bought or registered. "
+             "Write it like this: made 07/2019."),
+}
 
 
-def fake_reply(action, facts):
-    """AskMate's own sentence for each decision. Always right, never fancy."""
+def fake_reply(action, facts, missing=""):
+    """PartSure's own sentence for each decision. Always right, never fancy. A question never names a part."""
     if action == "answer":
         f = facts[0]
-        size = f" Size: {f['size']}." if f["size"] else ""
-        return f"Yes, we have the {f['name']} {f['category'].lower()} ({f['code']}) for {f['price']}.{size} {f['features']}."
-    if action == "ask" and len(facts) <= 3:
-        return f"Did you mean {_names(facts)}?"
+        old = f"{f['replaces']} has been replaced by {f['code']}. " if f.get("replaces") else ""
+        return f"{old}{f['code']}: {f['name'].lower()} for the {f['model']}, made {f['years']}. Price {f['price']}."
+    if action == "ask" and missing:
+        return ASK[missing]
     if action == "ask":
-        return (f"We have {len(facts)} that match, like {_names(facts)}. "
-                "Tell me a little more, like the size or your budget.")
-    return f"Sorry, {config.COMPANY} does not sell that. I can help with toilets, wash basins, kitchen sinks, bathtubs and taps."
+        return "Did you mean " + " or ".join(f"{f['code']} ({f['price']})" for f in facts[:3]) + "?"
+    return f"Sorry, {config.COMPANY} has no part I am sure of for that. Please send the number stamped on the old part."
 
 
 def build_request(messages, model, key, base_url):
@@ -45,17 +53,15 @@ def read_reply(data):
     return ""
 
 
-def instructions(action, facts):
-    todo = {"answer": "Tell the customer we have it, with its price.", "ask": "Ask which one they mean, naming each.",
-            "refuse": f"Say kindly that {config.COMPANY} does not sell it."}[action]
-    return (f"You are the shop assistant of {config.COMPANY}, a shop for toilets, basins, sinks and taps. Write one short, "
-            f"friendly reply. {todo} Use ONLY these facts, and copy every name, code and price exactly. Never add a "
-            f"product, price, size or promise that is not in the facts. Facts: {facts}")
-
-
 def keeps_facts(text, facts):
-    """Code checks the AI: every product it was given must be named in its reply."""
-    return all(f["name"].lower() in text.lower() for f in facts[:3])
+    """Code checks the AI's sentence before a customer sees it. Until you write it, nothing from the AI is shown."""
+    return False
+
+
+def instructions(action, facts):
+    return (f"You are the order assistant of {config.COMPANY}, a scooter spare parts shop. Write one short, friendly reply. "
+            f"Tell the customer we have the part, with its price and the months it is made for. Use ONLY these facts, and "
+            f"copy every part number, month and price exactly. Never say a part fits any other scooter or month. Facts: {facts}")
 
 
 def providers():
@@ -93,10 +99,11 @@ def real_reply(question, action, facts):
     return None, ""
 
 
-def write(question, action, facts):
-    """(the reply, which model wrote it, whether the AI helper is resting)."""
-    template = fake_reply(action, facts)
-    if not providers():
+def write(question, action, facts, missing=""):
+    """(the reply, which model wrote it, whether the AI helper is resting). Only a sure answer goes to the AI: a
+    question back, or a no, is always PartSure's own sentence, so no AI can slip in a promise."""
+    template = fake_reply(action, facts, missing)
+    if action != "answer" or not providers():
         return template, "fake", False
     text, model = real_reply(question, action, facts)
     return (text, model, False) if text else (template, "fake", True)

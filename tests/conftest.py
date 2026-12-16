@@ -1,5 +1,5 @@
-"""Tests always use AskMate's own sentences, never a real AI: the same answer every time, and no free calls used up."""
+"""Tests always use PartSure's own sentences, never a real AI: the same answer every time, and no free calls used up."""
 
 import os
 
-os.environ["ASKMATE_LLM"] = "fake"
+os.environ["APP_LLM"] = "fake"      # the name every project here uses for "do not call a real AI"

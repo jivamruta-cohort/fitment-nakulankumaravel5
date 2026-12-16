@@ -1,7 +1,11 @@
-# AskMate
+# PartSure
 
-A chat assistant for **HomeShine**, a shop that sells toilets, wash basins, kitchen sinks and taps. Customers ask things
-like "Do you have a rimless toilet?" and AskMate answers from HomeShine's real product list. It never makes up a product.
+The phone and online order desk of **SparkWheel Spares**, a shop that sells spare parts for scooters. Garages and owners in
+other towns order by message, so nobody at the shop sees the scooter. They type things like
+"disc pad for my 2019 zoomo" and PartSure says which part fits, or asks for the one detail it still needs.
+
+**The rule that never bends: PartSure never says a part fits when it does not.** Code decides every fact. The AI only
+words a sure answer.
 
 ## Start here
 
@@ -28,13 +32,12 @@ Then open http://127.0.0.1:8001
 |---|---|
 | `main.py` | The web app: the chat page, `/api/ask` and `/healthz` |
 | `answer.py` | How a reply is made: understand, find, decide, then word it |
-| `catalogue.py` | Reads HomeShine's product list and cleans it |
-| `search.py` | Finds the products a customer means |
-| `ai.py` | Words the reply, with a real AI or AskMate's own sentences |
+| `catalogue.py` | Reads the three suppliers' lists and makes one clean list |
+| `search.py` | Works out the scooter, the part and the month, and decides |
+| `ai.py` | Words a sure answer, with a real AI or PartSure's own sentences |
 | `config.py` | Every setting, read from `.env` on your laptop or Render's Environment page |
-| `askmate.json` | Your AskMate's name and greeting |
-| `data/products_raw.csv` | The product list you start with: 35 products |
-| `data/catalogue.pdf` | HomeShine's whole catalogue. You read all of it later in the project |
+| `partsure.json` | Your assistant's name and greeting |
+| `data/models.csv` | The scooters SparkWheel knows: the months each was made, and its front brake |
+| `data/suppliers/` | Three suppliers' part lists, each written its own way |
 
-**The rule that never bends:** code decides what AskMate says. The AI only makes it sound natural. So every answer can
-be checked, and AskMate still works when the AI is resting.
+All brands, scooters, part numbers and prices are invented practice data.

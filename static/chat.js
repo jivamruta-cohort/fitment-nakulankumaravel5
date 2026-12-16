@@ -13,7 +13,7 @@
 
   fetch("/healthz").then(function (r) { return r.json(); }).then(function (h) {
     if (h.name) { document.getElementById("name").textContent = h.name; document.title = h.name; }
-    (h.suggestions || []).forEach(function (q) {           // the three questions you chose in askmate.json, as buttons
+    (h.suggestions || []).forEach(function (q) {           // the three questions you chose in partsure.json, as buttons
       var b = document.createElement("button");
       b.type = "button"; b.className = "suggest"; b.textContent = q;
       b.addEventListener("click", function () { input.value = q; form.requestSubmit(); });

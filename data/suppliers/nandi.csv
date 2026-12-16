@@ -1,0 +1,16 @@
+part_no,name,type,model,fits,price,replaced_by,our_cost
+bp 10101,Front brake pad set,brake pad,Zumo110 (Veltra),03/2016-05/2019,Rs. 340/-,,255
+BP10102,Front brake pad set,brake pad,Zumo110 Disc (Veltra),06/2019-12/2023,365.00,,270
+BP-10201,Front brake pad set,brake pad,Veltra Zumo 125,01/2018 onwards,380.00,,285
+BS20101,Rear brake shoe set,brake shoe,VELTRA BREEZO-100,2015-2021,₹ 220,,160
+BS-20201,Rear brake shoe set,brake shoe,KORDO PIKKO-90,04/2017-12/2020,₹ 210,,150
+,,,,,,,
+BS-20202,Rear brake shoe set,brake shoe,Kordo Pikko 90,01/2021 onwards,Rs. 235/-,,170
+AF30101,Air filter element,air filter,Veltra Zumo 110,Mar 2016 - Dec 2023,180,,120
+bp10201,Front brake pad set,brake pad,Veltra Zumo 125,01/2018 onwards,380.00,,285
+ Af-30201 ,Air filter element,air filter,Veltra Zumo 125,01/2018 onwards,Rs. 195/-,,130
+ Af-30301 ,Air filter element,air filter,Veltra Breezo 100,2015-2021,150,,95
+cb 40101,Clutch drive belt,clutch belt,VELTRA ZUMO-110,03/2016-12/2020,520,,390
+cb 40102,Clutch drive belt,clutch belt,VELTRA ZUMO-110,2021-2023,560,,420
+SP50101,Spark plug,spark plug,Zumo110 (Veltra),Mar 2016 - Dec 2023,₹ 95,,60
+ Sp-50301 ,Spark plug,spark plug,KORDO PIKKO-90,Apr 2017 onwards,₹ 90,,55

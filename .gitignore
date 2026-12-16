@@ -10,3 +10,5 @@ __pycache__/
 .madhu/snap/
 .madhu/token
 .madhu/config.json
+# The reply log holds what customers typed. It stays on this machine.
+logs/
