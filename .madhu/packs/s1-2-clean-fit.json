@@ -1,0 +1,305 @@
+{
+ "code": "s1-2-clean-fit",
+ "title": "Sprint 1, task 2: One clean parts list",
+ "where": "Every answer comes from this list. A wrong month here is a wrong fit for every customer.",
+ "watch": [
+  "catalogue.py"
+ ],
+ "next": "Go back to the portal. Your checks are running.",
+ "line": {
+  "setup": {
+   "call": "catalogue:load_catalogue",
+   "args": []
+  },
+  "call": "answer:reply",
+  "customers": []
+ },
+ "steps": [
+  {
+   "id": "line-up",
+   "kind": "talk",
+   "title": "Customers ask by part number",
+   "body": "Mechanics ask by the number stamped on the old part, like <code>BP-10101</code>. Today PartSure finds almost none of them, and shows no months.<br><b>Do this.</b> Click the button. Each red row shows what a customer asked, what they wanted, and what PartSure said."
+  },
+  {
+   "id": "see-mess",
+   "kind": "say",
+   "title": "Look at the three suppliers' lists",
+   "body": "Open the three files in <code>data/suppliers</code>. SparkWheel buys from Nandi, Kaveri and Deccan, and each writes its own way. Look for these:<br>1. Part numbers: <code>bp 10101</code>, <code>BP10102</code>, <code>bp/10301</code>, <code> bp-08001 </code>.<br>2. One scooter, many spellings: <code>Zumo110 (Veltra)</code>, <code>VELTRA ZUMO-110</code>, <code>ZUMO-110</code>.<br>3. Months: <code>03/2016-05/2019</code>, <code>2016-03</code> to <code>2019-06</code>, <code>Mar 2016 to May 2019</code>, <code>2015-2021</code>.<br>4. Empty rows, parts listed twice, and lists that <b>disagree</b>: Nandi says BP-10101 fits up to May 2019, Kaveri says June 2019.<br>Real parts data always looks like this. Cleaning it is a job called data engineering."
+  },
+  {
+   "id": "predict-code",
+   "kind": "predict",
+   "title": "Predict first",
+   "body": "A customer types <code>BP-10101</code>. The Nandi list says <code>bp 10101</code>. You make both small or capital letters. Are they now the same? <code>\"bp 10101\".upper() == \"BP-10101\"</code>",
+   "options": [
+    "True",
+    "False",
+    "an error"
+   ],
+   "answer": "False",
+   "run": "print(\"bp 10101\".upper() == \"BP-10101\")",
+   "timeout": 30,
+   "explain": "Capitals are not enough: one has a space and one a dash. Both must be rewritten into one single shape before comparing."
+  },
+  {
+   "id": "code",
+   "kind": "write",
+   "title": "One shape for every part number",
+   "file": "catalogue.py",
+   "at": 67,
+   "body": "<b>The problem.</b> <code>clean_code</code> only trims spaces, so <code>bp 10101</code> and <code>BP-10101</code> look like two parts.",
+   "hints": [
+    "What do all the spellings share? Two letters and five digits. Everything else is decoration.",
+    "Keep only letters and digits with isalnum(), make them capitals, then put the dash back after the second character.",
+    "Nearly there:  text = \"\".join(c for c in text.upper() if c.isalnum())  then  return text[:2] + \"-\" + ____"
+   ],
+   "answer": {
+    "code": "def clean_code(text):\n    \"\"\"'bp-10101', 'BP10101', 'bp/10101' and ' BP 10101 ' all become 'BP-10101'.\"\"\"\n    text = \"\".join(c for c in text.upper() if c.isalnum())\n    return text[:2] + \"-\" + text[2:] if text else \"\"",
+    "why": "Removing everything but letters and digits handles spaces, dashes and slashes at once. An empty cell stays empty, so it can be skipped later."
+   },
+   "ask": "Make <code>clean_code</code> write every part number the same way.",
+   "gets": "text like <code>\" Bp-08001 \"</code>",
+   "gives": "<code>\"BP-08001\"</code>, or <code>\"\"</code> for an empty cell",
+   "approach": [
+    "Make the text capital letters.",
+    "Keep only letters and digits.",
+    "Join the first two characters, a dash, and the rest.",
+    "Give <code>\"\"</code> back when nothing is left."
+   ],
+   "where": "<code>catalogue.py</code>, the function <code>clean_code</code>.",
+   "done": "every row of the Try it table is green.",
+   "well_done": "Done. Nice work.",
+   "pass": "examples",
+   "examples": {
+    "call": "catalogue:clean_code",
+    "cases": [
+     {
+      "args": [
+       "bp 10101"
+      ],
+      "want": "BP-10101"
+     },
+     {
+      "args": [
+       "BP10102"
+      ],
+      "want": "BP-10102"
+     },
+     {
+      "args": [
+       " Bp-08001 "
+      ],
+      "want": "BP-08001"
+     },
+     {
+      "args": [
+       "bp/10301"
+      ],
+      "want": "BP-10301"
+     },
+     {
+      "args": [
+       ""
+      ],
+      "want": ""
+     }
+    ]
+   }
+  },
+  {
+   "id": "model",
+   "kind": "write",
+   "title": "One name for every scooter",
+   "file": "catalogue.py",
+   "at": 73,
+   "body": "<b>The problem.</b> <code>VELTRA ZUMO-110</code> and <code>Zumo110 (Veltra)</code> are one scooter, but PartSure sees two.",
+   "hints": [
+    "Which bits change between the spellings? The brand, the brackets, the dash, the capitals, and sometimes the word Disc.",
+    "Make it small letters, turn every other character into a space, put a space between letters and digits, then drop the brand words and disc or drum.",
+    "Nearly there:  return \" \".join(w for w in text.split() if w not in BRANDS and w not in (\"disc\", \"drum\")).____()"
+   ],
+   "answer": {
+    "code": "def clean_model(text):\n    \"\"\"'Veltra Zumo 110', 'ZUMO-110', 'Zumo110 Disc (Veltra)' and 'Zumo110 [Veltra]' all become 'Zumo 110'.\"\"\"\n    text = re.sub(r\"[^a-z0-9]+\", \" \", text.lower())\n    text = re.sub(r\"([a-z])(\\d)\", r\"\\1 \\2\", text)\n    return \" \".join(w for w in text.split() if w not in BRANDS and w not in (\"disc\", \"drum\")).title()",
+    "why": "Removing the parts that vary leaves only the name and the engine size. title() writes it the way the scooter list does: Zumo 110."
+   },
+   "ask": "Make <code>clean_model</code> give each scooter one name.",
+   "gets": "text like <code>\"Zumo110 Disc (Veltra)\"</code>",
+   "gives": "<code>\"Zumo 110\"</code>",
+   "approach": [
+    "<code>text.lower()</code>, then <code>re.sub(r\"[^a-z0-9]+\", \" \", text)</code> removes brackets and dashes.",
+    "Put a space between a letter and a digit: <code>zumo110</code> becomes <code>zumo 110</code>.",
+    "Drop the words in <code>BRANDS</code>, and <code>disc</code> and <code>drum</code>.",
+    "Join and use <code>title()</code>."
+   ],
+   "where": "<code>catalogue.py</code>, the function <code>clean_model</code>.",
+   "done": "every row of the Try it table is green.",
+   "well_done": "Done. Nice work.",
+   "pass": "examples",
+   "examples": {
+    "call": "catalogue:clean_model",
+    "cases": [
+     {
+      "args": [
+       "Veltra Zumo 110"
+      ],
+      "want": "Zumo 110"
+     },
+     {
+      "args": [
+       "VELTRA ZUMO-110"
+      ],
+      "want": "Zumo 110"
+     },
+     {
+      "args": [
+       "Zumo110 Disc (Veltra)"
+      ],
+      "want": "Zumo 110"
+     },
+     {
+      "args": [
+       "Rondo-125 [Kordo]"
+      ],
+      "want": "Rondo 125"
+     }
+    ]
+   }
+  },
+  {
+   "id": "months",
+   "kind": "write",
+   "title": "Read the months a part fits",
+   "file": "catalogue.py",
+   "at": 80,
+   "body": "<b>The problem.</b> <code>clean_years</code> gives <code>[0, 0]</code>, so no part fits any month.",
+   "hints": [
+    "There are two kinds of text: one that ends with onwards, and one with a first and a last date.",
+    "Use one_date (already written) for each date. It takes the month to use when only a year is given: 1 for the start, 12 for the end. Kaveri's texts use \" to \", the others often use \"-\".",
+    "Nearly there:  first, last = text.split(\" to \") if \" to \" in text else text.split(\"-\")  and  return [one_date(first, 1), one_date(last, ____)]"
+   ],
+   "answer": {
+    "code": "def clean_years(text):\n    \"\"\"'Mar 2016 to May 2019' becomes [201603, 201905]: the first and last month the part fits.\"\"\"\n    text = tidy(text).lower()\n    if not text:\n        return [0, 0]\n    if text.endswith(\"onwards\"):\n        return [one_date(text.replace(\"onwards\", \"\"), 1), OPEN]\n    first, last = text.split(\" to \") if \" to \" in text else text.split(\"-\")\n    return [one_date(first, 1), one_date(last, 12)]",
+    "why": "A number like 201905 is easy to compare: bigger means later. A year alone means the whole year, so it starts in month 1 and ends in month 12. An empty cell stays [0, 0]: no promise."
+   },
+   "ask": "Make <code>clean_years</code> turn the text into the first and last month.",
+   "gets": "text like <code>\"03/2016-05/2019\"</code> or <code>\"2018-01 onwards\"</code>",
+   "gives": "<code>[201603, 201905]</code>. A part still made ends with <code>OPEN</code>.",
+   "approach": [
+    "Make it small letters with <code>tidy(text).lower()</code>. Empty text gives <code>[0, 0]</code>.",
+    "If it ends with <code>onwards</code>: the first month from <code>one_date</code>, and <code>OPEN</code>.",
+    "Otherwise split into two dates: on <code>\" to \"</code> if it is there, else on <code>\"-\"</code>.",
+    "Return the two numbers in a list."
+   ],
+   "where": "<code>catalogue.py</code>, the function <code>clean_years</code>.",
+   "done": "every row of the Try it table is green.",
+   "well_done": "Done. Nice work.",
+   "pass": "examples",
+   "examples": {
+    "call": "catalogue:clean_years",
+    "cases": [
+     {
+      "args": [
+       "Mar 2016 to May 2019"
+      ],
+      "want": [
+       201603,
+       201905
+      ]
+     },
+     {
+      "args": [
+       "03/2016-05/2019"
+      ],
+      "want": [
+       201603,
+       201905
+      ]
+     },
+     {
+      "args": [
+       "2016-03 to 2019-06"
+      ],
+      "want": [
+       201603,
+       201906
+      ]
+     },
+     {
+      "args": [
+       "2015-2021"
+      ],
+      "want": [
+       201501,
+       202112
+      ]
+     },
+     {
+      "args": [
+       "Sep 2019 onwards"
+      ],
+      "want": [
+       201909,
+       999912
+      ]
+     },
+     {
+      "args": [
+       ""
+      ],
+      "want": [
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "merge",
+   "kind": "write",
+   "title": "Each part once, and only the months all lists agree on",
+   "file": "catalogue.py",
+   "at": 91,
+   "body": "<b>The problem.</b> The three lists together have empty rows and repeats, and they disagree. PartSure must promise only what every list supports.",
+   "hints": [
+    "Two lists disagree about the last month. Which choice can never sell a part that does not fit?",
+    "Keep a dictionary of code to part. Skip an empty code. For a repeat, the first month is the LATER of the two, and the last month is the EARLIER of the two. Keep the first list's price.",
+    "Nearly there:  first = max(have[\"years\"][0], part[\"years\"][0])  and  last = ____(have[\"years\"][1], part[\"years\"][1])"
+   ],
+   "answer": {
+    "code": "def merge(parts):\n    \"\"\"Every part once. Where two lists disagree about the months, keep only the months they all agree on.\"\"\"\n    found = {}\n    for part in parts:\n        if not part[\"code\"]:\n            continue\n        have = found.get(part[\"code\"])\n        if not have:\n            found[part[\"code\"]] = dict(part)\n            continue\n        first = max(have[\"years\"][0], part[\"years\"][0])\n        last = min(have[\"years\"][1], part[\"years\"][1])\n        have[\"years\"] = [first, last] if first <= last else [0, 0]\n        have[\"price\"] = have[\"price\"] or part[\"price\"]\n    return list(found.values())",
+    "why": "Keeping only the overlap means PartSure may ask when it could have answered, but it never promises a month one supplier denies. The first list is the main distributor, so its price wins."
+   },
+   "ask": "Make <code>merge</code> keep every part once, with only the months all lists agree on.",
+   "gets": "a list of parts from all three lists, with repeats",
+   "gives": "a list with each code once",
+   "approach": [
+    "Start an empty dictionary. Go through the parts.",
+    "Skip a part with an empty code. A new code goes in as <code>dict(part)</code>.",
+    "For a repeat, take <code>max</code> of the first months and <code>min</code> of the last months. If they do not overlap, use <code>[0, 0]</code>.",
+    "Return <code>list(found.values())</code>."
+   ],
+   "where": "<code>catalogue.py</code>, the function <code>merge</code>.",
+   "done": "all 10 customers are happy.",
+   "well_done": "Done. Nice work.",
+   "goal": 10
+  },
+  {
+   "id": "commit",
+   "kind": "git",
+   "git": "committed",
+   "title": "Commit your change",
+   "body": "Type these in your second terminal:",
+   "cmd": "git add .\ngit commit -m \"One clean parts list from three suppliers\""
+  },
+  {
+   "id": "push",
+   "kind": "git",
+   "git": "pushed",
+   "title": "Send it to GitHub",
+   "body": "Push, and your checks start on GitHub.",
+   "cmd": "git push"
+  }
+ ]
+}

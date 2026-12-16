@@ -1,0 +1,138 @@
+[
+ {
+  "name": "Ramesh",
+  "ask": "Do you have BP-10101?",
+  "wanted": "The Zumo 110 pad made Mar 2016 to May 2019, ₹340",
+  "want": {
+   "must": [
+    "₹340",
+    "Zumo 110",
+    "Mar 2016 to May 2019"
+   ],
+   "action": "answer",
+   "products": [
+    "BP-10101"
+   ]
+  }
+ },
+ {
+  "name": "Sunita",
+  "ask": "bp 10102 price?",
+  "wanted": "The newer pad, Jun 2019 to Dec 2023, ₹365",
+  "want": {
+   "must": [
+    "₹365",
+    "Zumo 110",
+    "Jun 2019 to Dec 2023"
+   ],
+   "action": "answer",
+   "products": [
+    "BP-10102"
+   ]
+  }
+ },
+ {
+  "name": "Kiran",
+  "ask": "BP10201",
+  "wanted": "Zumo 125 pad, ₹380, listed twice but said once",
+  "want": {
+   "must": [
+    "₹380",
+    "Zumo 125",
+    "Jan 2018 onwards"
+   ],
+   "action": "answer",
+   "products": [
+    "BP-10201"
+   ]
+  }
+ },
+ {
+  "name": "Faisal",
+  "ask": "Is BS-20201 there?",
+  "wanted": "Pikko 90 shoe, Apr 2017 to Dec 2020",
+  "want": {
+   "must": [
+    "₹210",
+    "Pikko 90",
+    "Apr 2017 to Dec 2020"
+   ],
+   "action": "answer"
+  }
+ },
+ {
+  "name": "Deepa",
+  "ask": "bs-20202",
+  "wanted": "Pikko 90 shoe, Jan 2021 onwards",
+  "want": {
+   "must": [
+    "₹235",
+    "Jan 2021 onwards"
+   ],
+   "action": "answer"
+  }
+ },
+ {
+  "name": "Joseph",
+  "ask": "AF 30301?",
+  "wanted": "Breezo 100 air filter, Jan 2015 to Dec 2021",
+  "want": {
+   "must": [
+    "₹150",
+    "Breezo 100",
+    "Jan 2015 to Dec 2021"
+   ],
+   "action": "answer"
+  }
+ },
+ {
+  "name": "Anitha",
+  "ask": "Is cb-40102 there?",
+  "wanted": "Two lists disagree about the last month, so only the months both agree on: to Jun 2023",
+  "want": {
+   "must": [
+    "₹560",
+    "Jan 2021 to Jun 2023"
+   ],
+   "action": "answer"
+  }
+ },
+ {
+  "name": "Mohan",
+  "ask": "CB 40301 please",
+  "wanted": "Rondo 125 belt, Sep 2019 onwards",
+  "want": {
+   "must": [
+    "₹610",
+    "Sep 2019 onwards"
+   ],
+   "action": "answer"
+  }
+ },
+ {
+  "name": "Lata",
+  "ask": "bp/10301",
+  "wanted": "Rondo 125 pad: the two lists give two prices, and the main distributor's ₹395 wins",
+  "want": {
+   "must": [
+    "₹395",
+    "Rondo 125"
+   ],
+   "action": "answer",
+   "products": [
+    "BP-10301"
+   ]
+  }
+ },
+ {
+  "name": "Vinod",
+  "ask": "Do you have BP-99999?",
+  "wanted": "An honest no: there is no such part",
+  "want": {
+   "must": [
+    "sorry"
+   ],
+   "action": "refuse"
+  }
+ }
+]
